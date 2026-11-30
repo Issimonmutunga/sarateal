@@ -1,5 +1,25 @@
 # Changelog
 
+## 2026-11-30 — 0.3.0 Trust without a database
+
+### Added
+
+- Optional phone + SMS one-time-code sign-in (`/auth/*`) with stateless signed
+  challenges, attempt limits, replay protection and per-phone / per-IP rate
+  limits. Members are keyed pseudonyms; phone numbers are never stored.
+- Africa's Talking SMS provider; console provider for development only.
+- Ed25519 signed receipts for browser-held records (`/receipts`), with
+  reference-data and plausibility checks and public key publication.
+- Presence-only live community over WebSocket (`/live`): county, crop and
+  all-Kenya rooms, phone-number masking, posting rate limits, member reports
+  that mute abusers, blocking, and relay of end-to-end encrypted private
+  messages. Nothing is persisted.
+
+### Changed
+
+- CORS now allows only the configured frontend origins, without credentials.
+- Development mode can never activate on Render.
+
 ## 2026-05-20 — Initial MVP backend foundation
 
 ### Added
