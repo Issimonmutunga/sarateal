@@ -19,7 +19,7 @@ import hashlib
 import json
 import logging
 import math
-from datetime import UTC, date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 from functools import lru_cache
 from typing import Any
 
@@ -176,7 +176,7 @@ def validate_record(payload: str) -> dict[str, Any]:
         details.append(_error("currency", "Only KES prices are supported.", record.get("currency")))
 
     when = _parse_iso_date(record.get("date"))
-    today = datetime.now(UTC).date()
+    today = datetime.now(timezone.utc).date()
 
     if when is None:
         details.append(_error("date", "Missing or unparseable date.", record.get("date")))
@@ -203,7 +203,7 @@ def issue_receipt(payload: str, member_id: str) -> dict[str, str]:
             "kind": record["kind"],
             "sha256": b64url_encode(hashlib.sha256(payload.encode("utf-8")).digest()),
             "member": member_id,
-            "issuedAt": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "issuedAt": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         },
         separators=(",", ":"),
         sort_keys=True,

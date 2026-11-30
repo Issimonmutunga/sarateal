@@ -20,7 +20,7 @@ import secrets
 import time
 import unicodedata
 from dataclasses import dataclass, field
-from datetime import UTC, datetime
+from datetime import datetime, timezone
 from typing import Any, Protocol
 
 from app.core.security import SlidingWindowLimiter
@@ -102,7 +102,7 @@ def clean_public_key(raw: Any) -> dict[str, str] | None:
 
 
 def _now_iso() -> str:
-    return datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
 @dataclass(eq=False)
