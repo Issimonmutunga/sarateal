@@ -37,6 +37,8 @@ exclude = [
 [tool.ruff]
 line-length = 88
 target-version = "py311"
+# Legacy Streamlit dashboard from the database era; not part of the API.
+extend-exclude = ["dashboard"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -40,6 +40,26 @@ vouches for them instead of storing them:
   are end-to-end encrypted in the browser (ECDH P-256 → HKDF → AES-GCM, bound
   to sender and recipient); the server only forwards ciphertext.
 
+## Production hardening
+
+- **Weather proxy.** The three weather routes validate their input
+  (latitude, longitude, 1–16 forecast days), share a per-address rate limit
+  (120 requests a minute) and answer from a one-hour in-memory cache keyed to
+  ~1 km, so nearby requests cost one Open-Meteo call. If Open-Meteo is down a
+  recent answer (up to 12 hours old) is served; otherwise the API returns a
+  clean `502 EXTERNAL_SOURCE_ERROR` instead of a generic 500.
+- **Response headers.** Every response carries `X-Content-Type-Options`,
+  `X-Frame-Options`, `Referrer-Policy` and, outside development, HSTS.
+  Reference data (`/counties`, `/products`, `/markets`) is cacheable for an
+  hour; everything else is `no-store`. Large responses are gzipped.
+- **Request size.** Bodies over 512 KiB are refused with `413` before they are
+  parsed, including chunked uploads without a `Content-Length`.
+- **Errors.** Unexpected exceptions are logged with their traceback and the
+  caller only ever sees a generic message.
+- **Health check.** Render polls `/health` (`render.yaml`).
+- **CI.** `.github/workflows/ci.yml` runs `ruff check`, `pytest` and an import
+  of the app under production settings on every push and pull request.
+
 Rate limits, OTP attempt counters and live presence are kept in memory, so the
 service must run as **a single instance** (see `render.yaml`). Scaling out
 would need a shared store such as Redis for those.
@@ -132,3 +152,6 @@ list, and it is not needed to run Sarateal.
 Sarateal currently integrates with:
 
 - [Open-Meteo](https://open-meteo.com/) for weather forecast data.
+## People on the map (cell presence)
+
+`POST /presence` accepts an optional `cell` (a Web-Mercator quadkey, 8 to 13 digits) and `want_cells`. Cells live in memory for 90 seconds alongside the presence id. `roll_up` in `app/services/presence.py` merges any family of sibling cells that contains a cell with fewer than `CELL_MIN_PEOPLE` (5) into the parent, up to zoom 8, where a still-sparse cell is published with a count of 0 ("a few"). The server never receives coordinates. It does not defend against many fake clients beyond the per-IP rate limit.

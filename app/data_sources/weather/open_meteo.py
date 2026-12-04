@@ -79,7 +79,7 @@ def fetch_open_meteo_daily_forecast(
     latitude: float,
     longitude: float,
     forecast_days: int = 7,
-    timeout_seconds: int = 20,
+    timeout_seconds: float = 8,
 ) -> list[DailyWeatherRecord]:
     response = requests.get(
         OPEN_METEO_FORECAST_URL,

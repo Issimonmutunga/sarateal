@@ -1,9 +1,14 @@
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, Depends, Query
 
+from app.api.deps import weather_rate_limit
 from app.services.market_weather import get_market_weather_risk_forecast
 
 
-router = APIRouter(prefix="/market-weather", tags=["market-weather"])
+router = APIRouter(
+    prefix="/market-weather",
+    tags=["market-weather"],
+    dependencies=[Depends(weather_rate_limit)],
+)
 
 
 @router.get("/forecast")

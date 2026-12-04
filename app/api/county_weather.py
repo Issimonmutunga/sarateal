@@ -1,9 +1,14 @@
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, Depends, Query
 
+from app.api.deps import weather_rate_limit
 from app.services.county_weather import get_county_weather_risk_forecast
 
 
-router = APIRouter(prefix="/county-weather", tags=["county-weather"])
+router = APIRouter(
+    prefix="/county-weather",
+    tags=["county-weather"],
+    dependencies=[Depends(weather_rate_limit)],
+)
 
 
 @router.get("/forecast")
