@@ -11,6 +11,7 @@ class Settings(BaseSettings):
 
     # Browser origins allowed to call the API and open live sockets.
     cors_origins: list[str] = [
+        "https://sarateal.simonmapper.co.ke",
         "http://localhost:5173",
         "http://127.0.0.1:5173",
     ]

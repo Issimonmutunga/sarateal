@@ -5,6 +5,7 @@ import requests
 from fastapi.testclient import TestClient
 
 from app.api.deps import WEATHER_REQUESTS_PER_IP_PER_MINUTE
+from app.api.live import origin_allowed
 from app.core.exceptions import ExternalSourceError
 from app.core.middleware import MAX_BODY_BYTES
 from app.data_sources.weather import DailyWeatherRecord
@@ -150,6 +151,38 @@ def test_every_response_carries_baseline_security_headers():
         assert headers["x-content-type-options"] == "nosniff"
         assert headers["x-frame-options"] == "DENY"
         assert headers["referrer-policy"] == "no-referrer"
+
+
+@pytest.mark.parametrize(
+    "origin",
+    [
+        "https://sarateal.simonmapper.co.ke",
+        "https://sarateal-frontend.vercel.app",
+        "https://sarateal-frontend-git-main-team.vercel.app",
+        "http://localhost:5173",
+    ],
+)
+def test_the_site_and_its_previews_may_call_the_api(origin):
+    response = client.get("/health", headers={"Origin": origin})
+
+    assert response.headers["access-control-allow-origin"] == origin
+    assert origin_allowed(origin), "the live socket follows the same list"
+
+
+@pytest.mark.parametrize(
+    "origin",
+    [
+        "http://sarateal.simonmapper.co.ke",
+        "https://sarateal.simonmapper.co.ke.evil.example",
+        "https://evil-sarateal-frontend.vercel.app",
+        "https://evil.example",
+    ],
+)
+def test_look_alike_sites_may_not_call_the_api(origin):
+    response = client.get("/health", headers={"Origin": origin})
+
+    assert "access-control-allow-origin" not in response.headers
+    assert not origin_allowed(origin)
 
 
 def test_reference_data_is_cacheable_and_everything_else_is_not():

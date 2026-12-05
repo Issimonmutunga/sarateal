@@ -50,8 +50,11 @@ from the community; that matches the "online now only" design, but the first
 request after sleep is slow.
 
 Browser origins allowed for CORS and `/live` are set with `CORS_ORIGINS` (JSON
-list) and `CORS_ORIGIN_REGEX` (default: `sarateal-frontend` on vercel.app and
-its preview deployments). Update them if the frontend moves to a custom domain.
+list; default: the site at `https://sarateal.simonmapper.co.ke` plus local
+development) and `CORS_ORIGIN_REGEX` (default: `sarateal-frontend` on vercel.app
+and its preview deployments). Setting `CORS_ORIGINS` in Render replaces the
+default list, so include the site address in it. Update them if the frontend
+moves to another address.
 
 If a stale `DATABASE_URL` from an earlier database-backed version is still set in
 Render, remove it: it points at an old tenant and is never read by the current
